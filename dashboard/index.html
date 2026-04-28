@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Metric — SaaS Churn</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">One Metric</span>
+        <span class="logo-sub">Canonical Churn Dashboard</span>
+      </div>
+      <div class="header-controls">
+        <select id="periodSelect"></select>
+        <select id="segmentSelect">
+          <option value="">All Segments</option>
+          <option value="SMB">SMB</option>
+          <option value="Mid-Market">Mid-Market</option>
+          <option value="Enterprise">Enterprise</option>
+        </select>
+        <button id="refreshBtn" class="btn-primary">Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero metric -->
+    <section class="hero-section">
+      <div class="hero-card">
+        <div class="hero-label">
+          THE CHURN RATE
+          <span class="version-badge" id="versionBadge">v4 canonical</span>
+        </div>
+        <div class="hero-number" id="heroNumber">—</div>
+        <div class="hero-sub" id="heroSub">Loading…</div>
+        <div class="hero-definition" id="heroDefinition"></div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-label">Churned Customers</div>
+          <div class="stat-value" id="statChurned">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active at Start</div>
+          <div class="stat-value" id="statActive">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">MRR Lost</div>
+          <div class="stat-value" id="statMRR">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">MRR at Start</div>
+          <div class="stat-value" id="statMRRStart">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reconciliation table -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Reconciliation — Why Four Teams Get Four Numbers</h2>
+        <span class="section-note">Same period, same data, four definitions</span>
+      </div>
+      <div class="recon-grid" id="reconGrid">
+        <div class="loading-msg">Loading reconciliation…</div>
+      </div>
+      <div class="edge-cases-wrapper">
+        <h3>Edge Cases That Cause Divergence</h3>
+        <div class="table-scroll">
+          <table class="edge-table" id="edgeTable">
+            <thead>
+              <tr>
+                <th>Edge Case</th>
+                <th class="def-col">v1 Logo<br><small>VP Sales</small></th>
+                <th class="def-col">v2 Gross Rev<br><small>Finance</small></th>
+                <th class="def-col">v3 Net Rev<br><small>Legacy Analyst</small></th>
+                <th class="def-col v4-col">v4 Canonical<br><small>Official</small></th>
+              </tr>
+            </thead>
+            <tbody id="edgeTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Time series -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Trend — 12-Month View</h2>
+        <div class="ts-controls">
+          <label>
+            <input type="radio" name="tsDefinition" value="v4_canonical" checked /> v4 Canonical
+          </label>
+          <label>
+            <input type="radio" name="tsDefinition" value="v1_logo" /> v1 Logo
+          </label>
+          <label>
+            <input type="radio" name="tsDefinition" value="v2_gross_revenue" /> v2 Gross Revenue
+          </label>
+          <label>
+            <input type="radio" name="tsDefinition" value="v3_net_revenue" /> v3 Net Revenue
+          </label>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="tsChart"></canvas>
+      </div>
+    </section>
+
+    <!-- NL Query -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Ask a Question</h2>
+        <span class="section-note">Plain English — powered by Claude</span>
+      </div>
+      <div class="nl-box">
+        <div class="nl-examples">
+          <span class="nl-example" onclick="setQuestion(this)">What was churn in March 2024?</span>
+          <span class="nl-example" onclick="setQuestion(this)">Why don't the numbers match?</span>
+          <span class="nl-example" onclick="setQuestion(this)">Was June better or worse than May 2024?</span>
+          <span class="nl-example" onclick="setQuestion(this)">How does Finance calculate churn differently?</span>
+          <span class="nl-example" onclick="setQuestion(this)">Why was Tuesday worse than Monday?</span>
+        </div>
+        <div class="nl-input-row">
+          <input type="text" id="nlInput" placeholder="Ask about churn…" />
+          <button id="nlSubmit" class="btn-primary">Ask</button>
+          <button id="nlReset" class="btn-secondary">Clear context</button>
+        </div>
+        <div id="nlAnswer" class="nl-answer hidden"></div>
+      </div>
+    </section>
+
+    <!-- Variance Panel -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Variance Panel — Explain a Movement</h2>
+        <span class="section-note">3 parallel subagents investigate simultaneously</span>
+      </div>
+      <div class="panel-controls">
+        <label>From <select id="panelFrom"></select></label>
+        <label>To <select id="panelTo"></select></label>
+        <button id="panelRun" class="btn-primary">Explain Variance</button>
+      </div>
+      <div id="panelResult" class="panel-result hidden"></div>
+    </section>
+
+    <!-- Audit trail -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Calculation Audit Trail</h2>
+        <span class="section-note">Every step that produced the canonical number</span>
+      </div>
+      <ol class="audit-list" id="auditList">
+        <li class="loading-msg">Load a period to see the audit trail.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <span>One Metric · v4_canonical · Definition version tagged on every result</span>
+    <span id="footerPeriod"></span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

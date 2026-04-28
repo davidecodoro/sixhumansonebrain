@@ -1,0 +1,20 @@
+# Environment — contains AWS profile and secrets
+.env
+
+# Generated database files
+data/*.duckdb
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/

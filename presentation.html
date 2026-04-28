@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>One Metric — 5-Minute Pitch</title>
+<style>
+  :root {
+    --bg: #0f1117; --surface: #1a1d2e; --border: #2e3250;
+    --text: #e8eaf6; --muted: #7b82b4;
+    --accent: #6c8efb; --green: #4caf8a; --red: #e05c6b; --yellow: #f0b429;
+    --v1: #9575cd; --v2: #ef9a9a; --v3: #80cbc4; --v4: #6c8efb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; }
+
+  /* Slide system */
+  .deck { width: 100vw; height: 100vh; position: relative; }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 60px 80px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .4s ease;
+  }
+  .slide.active { opacity: 1; pointer-events: all; }
+
+  /* Navigation */
+  .nav {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 16px; align-items: center; z-index: 100;
+  }
+  .nav button {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: 8px 20px; border-radius: 6px;
+    font-size: 13px; cursor: pointer;
+  }
+  .nav button:hover { border-color: var(--accent); }
+  .slide-counter { font-size: 12px; color: var(--muted); min-width: 60px; text-align: center; }
+  .progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: var(--accent); transition: width .4s ease;
+  }
+
+  /* Typography */
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .15em; color: var(--muted); text-transform: uppercase; margin-bottom: 16px; }
+  h1 { font-size: 64px; font-weight: 800; line-height: 1.05; }
+  h2 { font-size: 48px; font-weight: 800; line-height: 1.1; }
+  h3 { font-size: 28px; font-weight: 700; }
+  .lead { font-size: 22px; color: var(--muted); line-height: 1.5; margin-top: 16px; max-width: 720px; text-align: center; }
+  .accent { color: var(--accent); }
+  .highlight { background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 4px; }
+
+  /* Slide 1 — Title */
+  #s1 { text-align: center; }
+  #s1 .tagline { font-size: 18px; color: var(--muted); margin-top: 24px; }
+  #s1 .sub { font-size: 13px; color: var(--muted); margin-top: 40px; opacity: .7; }
+
+  /* Slide 2 — Problem */
+  #s2 { gap: 32px; }
+  .problem-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; width: 100%;
+  }
+  .stakeholder-card {
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 20px; display: flex; flex-direction: column; gap: 8px;
+    position: relative;
+  }
+  .stakeholder-card.canon { border-color: var(--v4); }
+  .scard-who { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .scard-name { font-size: 14px; font-weight: 600; }
+  .scard-rate { font-size: 42px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .scard-why { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .canon-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--accent); color: #fff;
+    font-size: 9px; font-weight: 700; letter-spacing: .1em;
+    padding: 2px 6px; border-radius: 20px;
+  }
+
+  /* Slide 3 — The Architecture */
+  #s3 { gap: 28px; width: 100%; }
+  .arch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; }
+  .arch-card {
+    border: 1px solid var(--border); border-radius: 10px; padding: 20px;
+  }
+  .arch-card.highlight-card { border-color: var(--accent); }
+  .arch-icon { font-size: 28px; margin-bottom: 8px; }
+  .arch-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .arch-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .arch-tag { display: inline-block; margin-top: 8px; font-size: 10px; color: var(--accent); border: 1px solid var(--accent); border-radius: 20px; padding: 1px 8px; }
+
+  /* Slide 4 — The Definition */
+  #s4 { gap: 24px; width: 100%; }
+  .def-box {
+    border: 1px solid var(--accent); border-radius: 10px;
+    padding: 24px; background: rgba(108,142,251,.06); width: 100%;
+  }
+  .def-label { font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 10px; }
+  .def-formula { font-size: 18px; font-weight: 600; font-family: monospace; line-height: 1.6; }
+  .threshold-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
+  .threshold-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .th-key { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .th-val { font-size: 14px; font-weight: 600; color: var(--green); }
+
+  /* Slide 5 — Reconciliation */
+  #s5 { gap: 20px; width: 100%; }
+  .recon-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .recon-table th {
+    background: var(--surface); color: var(--muted);
+    padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border);
+    font-weight: 600; font-size: 12px;
+  }
+  .recon-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .recon-table tr:last-child td { border-bottom: none; }
+  .counted-yes { color: var(--red); font-weight: 600; }
+  .counted-no { color: var(--green); }
+  .v4-cell { color: var(--v4); font-weight: 700; }
+  .diverges-marker { color: var(--yellow); margin-right: 6px; }
+
+  /* Slide 6 — The Question (NL) */
+  #s6 { gap: 24px; }
+  .nl-demo { width: 100%; max-width: 800px; display: flex; flex-direction: column; gap: 16px; }
+  .nl-qa { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .nl-q { background: var(--surface); padding: 14px 18px; font-size: 14px; }
+  .nl-q .label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px; }
+  .nl-a { padding: 14px 18px; font-size: 13px; line-height: 1.7; color: var(--muted); }
+  .nl-a strong { color: var(--text); }
+  .nl-a .refuse { color: var(--yellow); }
+  .nl-a .tool-call { font-size: 11px; color: var(--accent); font-family: monospace; margin-bottom: 8px; }
+
+  /* Slide 7 — Panel */
+  #s7 { gap: 24px; width: 100%; }
+  .panel-summary-box {
+    border: 1px solid var(--green); border-radius: 10px;
+    padding: 18px 24px; background: rgba(76,175,138,.06); width: 100%;
+    font-size: 14px; line-height: 1.7;
+  }
+  .findings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; }
+  .finding-box { border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .finding-box.winner { border-color: var(--green); }
+  .fb-agent { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .fb-badge { font-size: 10px; border-radius: 20px; padding: 1px 8px; font-weight: 700; }
+  .badge-high { background: rgba(76,175,138,.2); color: var(--green); }
+  .badge-medium { background: rgba(240,180,41,.2); color: var(--yellow); }
+  .fb-hypo { font-size: 13px; }
+  .winner-star { font-size: 10px; color: var(--green); font-weight: 700; }
+
+  /* Slide 8 — Scorecard */
+  #s8 { gap: 24px; width: 100%; }
+  .scorecard-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; }
+  .score-card { border: 1px solid var(--border); border-radius: 10px; padding: 20px; text-align: center; }
+  .score-card.hero { border-color: var(--accent); }
+  .score-card.danger { border-color: var(--red); }
+  .score-metric { font-size: 48px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .score-label { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .score-note { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+  .cat-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cat-table td { padding: 7px 12px; border-bottom: 1px solid var(--border); }
+  .cat-table tr:last-child td { border-bottom: none; }
+
+  /* Slide 9 — What We Built */
+  #s9 { gap: 20px; width: 100%; }
+  .feature-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; }
+  .feature-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+  }
+  .fi-icon { font-size: 20px; flex-shrink: 0; }
+  .fi-title { font-size: 14px; font-weight: 600; }
+  .fi-desc { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+  /* Slide 10 — Close */
+  #s10 { text-align: center; gap: 24px; }
+  .close-numbers { display: flex; gap: 40px; justify-content: center; margin-top: 16px; }
+  .cn-item { text-align: center; }
+  .cn-num { font-size: 48px; font-weight: 800; color: var(--accent); }
+  .cn-label { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="deck">
+
+  <!-- Slide 1: Title -->
+  <div class="slide active" id="s1">
+    <div class="eyebrow">Scenario 4 · Data &amp; Analytics · Hackathon 2026</div>
+    <h1><span class="accent">One Metric</span></h1>
+    <div class="tagline">40 dashboards. One metric. Four answers. <strong>We fixed it.</strong></div>
+    <p class="lead">A versioned semantic layer for SaaS churn rate that replaces four conflicting definitions with one canonical number — auditable, queryable in plain English, and explainable by AI.</p>
+    <div class="sub">SaaS Churn Rate · Python · DuckDB · FastAPI · Claude API · MCP · Agent SDK</div>
+  </div>
+
+  <!-- Slide 2: The Problem -->
+  <div class="slide" id="s2">
+    <div class="eyebrow">The Problem</div>
+    <h2>Same month. Same data.<br><span class="accent">Four different numbers.</span></h2>
+    <div class="problem-grid">
+      <div class="stakeholder-card">
+        <div class="scard-who">VP Sales / CS</div>
+        <div class="scard-name">Logo Churn</div>
+        <div class="scard-rate" style="color:var(--v1)">5.2%</div>
+        <div class="scard-why">Counts by cancellation request date. Ignores grace period. Ignores MRR size.</div>
+      </div>
+      <div class="stakeholder-card">
+        <div class="scard-who">Finance / CFO</div>
+        <div class="scard-name">Gross Revenue Churn</div>
+        <div class="scard-rate" style="color:var(--v2)">9.1%</div>
+        <div class="scard-why">MRR-weighted. Uses invoice effective date. One Enterprise cancellation dominates. Timezone bug affects ~3% of records.</div>
+      </div>
+      <div class="stakeholder-card">
+        <div class="scard-who">Legacy Analyst</div>
+        <div class="scard-name">Net Revenue Churn</div>
+        <div class="scard-rate" style="color:var(--v3)">2.7%</div>
+        <div class="scard-why">Includes expansion — a big upsell hides 5 SMB churns. Contains duplicate events from retry storm (unfixed bug).</div>
+      </div>
+      <div class="stakeholder-card canon">
+        <div class="canon-badge">Official</div>
+        <div class="scard-who">Canonical (v4)</div>
+        <div class="scard-name">Adjusted Logo Churn</div>
+        <div class="scard-rate" style="color:var(--v4)">4.0%</div>
+        <div class="scard-why">30-day grace period. Timezone-normalised. Deduped. Downgrades not counted. Partial-month deferral. <strong>One definition everyone defends.</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 3: Architecture -->
+  <div class="slide" id="s3">
+    <div class="eyebrow">Architecture</div>
+    <h2 style="text-align:center">Seven layers, all connected</h2>
+    <div class="arch-grid">
+      <div class="arch-card">
+        <div class="arch-icon">🗃️</div>
+        <div class="arch-title">The Mess</div>
+        <div class="arch-desc">420 synthetic SaaS customers. 24 months. 3% timezone noise. 2% duplicate events. 15% NULL churn reasons. Ugliness intentional.</div>
+        <div class="arch-tag">DuckDB · data/generate.py</div>
+      </div>
+      <div class="arch-card highlight-card">
+        <div class="arch-icon">📐</div>
+        <div class="arch-title">The Definition</div>
+        <div class="arch-desc">Four versioned definitions. Every threshold explicit (grace = 30 days, partial month = 15 days). Every result carries definition_version.</div>
+        <div class="arch-tag">metric_engine/definitions.py</div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-icon">⚙️</div>
+        <div class="arch-title">The Engine</div>
+        <div class="arch-desc">FastAPI. One method per definition. Auditable SQL. /metric/reconciliation returns all 4 side-by-side.</div>
+        <div class="arch-tag">metric_engine/api.py</div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-icon">🔌</div>
+        <div class="arch-title">MCP Semantic Layer</div>
+        <div class="arch-desc">6 tools: get_metric, list_definitions, explain_calculation, compare_periods, get_reconciliation, get_boundary_cases. NL layer never writes SQL.</div>
+        <div class="arch-tag">mcp_server/server.py</div>
+      </div>
+      <div class="arch-card highlight-card">
+        <div class="arch-icon">💬</div>
+        <div class="arch-title">NL Query (Claude)</div>
+        <div class="arch-desc">Tool use over MCP. PostToolUse PII redaction. Explicit refusals for daily granularity, PII, forecasts. Stateful context across turns.</div>
+        <div class="arch-tag">nl_query/agent.py</div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-icon">🤖</div>
+        <div class="arch-title">Variance Panel</div>
+        <div class="arch-desc">3 parallel subagents: segment, time, plan. Coordinator picks winner. Losing theories shown. Explicit context per Task prompt.</div>
+        <div class="arch-tag">panel/agents.py · Agent SDK</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4: The Definition -->
+  <div class="slide" id="s4">
+    <div class="eyebrow">The Definition — First-Class Citizen</div>
+    <h2 style="text-align:center">No vague modifiers.<br><span class="accent">Every threshold is a number.</span></h2>
+    <div class="def-box">
+      <div class="def-label">v4 Canonical Formula</div>
+      <div class="def-formula">
+        customers_effectively_churned_after_30d_grace_in_period<br>
+        ─────────────────────────────────────────────────────────<br>
+        customers_active_at_period_start
+      </div>
+    </div>
+    <div class="threshold-grid">
+      <div class="threshold-item">
+        <div class="th-key">Grace period</div>
+        <div class="th-val">30 calendar days</div>
+      </div>
+      <div class="threshold-item">
+        <div class="th-key">Partial month deferral</div>
+        <div class="th-val">if day > 15 → next month</div>
+      </div>
+      <div class="threshold-item">
+        <div class="th-key">Timezone normalisation</div>
+        <div class="th-val">US/Eastern (UTC-5/4)</div>
+      </div>
+      <div class="threshold-item">
+        <div class="th-key">Downgrades</div>
+        <div class="th-val">NOT counted as churn</div>
+      </div>
+      <div class="threshold-item">
+        <div class="th-key">Reactivation within grace</div>
+        <div class="th-val">Excluded (not churn)</div>
+      </div>
+      <div class="threshold-item">
+        <div class="th-key">Deduplication</div>
+        <div class="th-val">is_duplicate = false</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 5: Reconciliation -->
+  <div class="slide" id="s5">
+    <div class="eyebrow">The Reconciliation — The Artifact That Wins the Room</div>
+    <h2 style="text-align:center">Six edge cases.<br><span class="accent">Four answers. One winner.</span></h2>
+    <table class="recon-table">
+      <thead>
+        <tr>
+          <th>Edge Case</th>
+          <th style="color:var(--v1)">v1 Logo</th>
+          <th style="color:var(--v2)">v2 Gross Rev</th>
+          <th style="color:var(--v3)">v3 Net Rev</th>
+          <th class="v4-cell">v4 Canonical</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="diverges-marker">●</span>Reactivation within 30-day grace</td>
+          <td class="counted-yes">counted</td>
+          <td class="counted-no">not counted</td>
+          <td class="counted-no">not counted</td>
+          <td class="v4-cell counted-no">not counted</td>
+        </tr>
+        <tr>
+          <td><span class="diverges-marker">●</span>Downgrade (not cancellation)</td>
+          <td class="counted-no">not counted</td>
+          <td class="counted-no">not counted</td>
+          <td class="counted-yes">counted</td>
+          <td class="v4-cell counted-no">not counted</td>
+        </tr>
+        <tr>
+          <td><span class="diverges-marker">●</span>Effective date straddles month</td>
+          <td class="counted-yes">counted (request)</td>
+          <td class="counted-no">not (invoice)</td>
+          <td class="counted-no">not counted</td>
+          <td class="v4-cell counted-no">deferred</td>
+        </tr>
+        <tr>
+          <td><span class="diverges-marker">●</span>Subscription ends in first 15 days</td>
+          <td class="counted-yes">counted</td>
+          <td class="counted-yes">counted</td>
+          <td class="counted-yes">counted</td>
+          <td class="v4-cell counted-no">deferred</td>
+        </tr>
+        <tr>
+          <td><span class="diverges-marker">●</span>Enterprise expansion offsets SMB churn</td>
+          <td class="counted-yes">2 logos</td>
+          <td class="counted-yes">$MRR lost</td>
+          <td class="counted-no"><em>negative churn</em></td>
+          <td class="v4-cell counted-yes">2 logos</td>
+        </tr>
+        <tr>
+          <td><span class="diverges-marker">●</span>Timezone off-by-one (~3% of records)</td>
+          <td class="counted-no">not affected</td>
+          <td class="counted-yes">affected</td>
+          <td class="counted-yes">affected</td>
+          <td class="v4-cell counted-no">normalised</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Slide 6: NL Query -->
+  <div class="slide" id="s6">
+    <div class="eyebrow">The Question — Natural Language over the Semantic Layer</div>
+    <h2 style="text-align:center">Ask in plain English.<br><span class="accent">Refuse the unanswerable.</span></h2>
+    <div class="nl-demo">
+      <div class="nl-qa">
+        <div class="nl-q">
+          <div class="label">User asks</div>
+          "Why don't the numbers match across our dashboards?"
+        </div>
+        <div class="nl-a">
+          <div class="tool-call">→ tool: get_reconciliation(period="2024-06")</div>
+          <strong>The four definitions produce four different values because they disagree on six boundary cases.</strong> The key divergence: v1 counts by the <em>cancellation request date</em>, while v4 uses the <em>effective date after a 30-day grace period</em>. In June 2024: v1=5.2%, v2=9.1%, v3=2.7%, <strong>v4=4.0%</strong> (canonical).
+        </div>
+      </div>
+      <div class="nl-qa">
+        <div class="nl-q">
+          <div class="label">User asks</div>
+          "Why was Tuesday worse than Monday?"
+        </div>
+        <div class="nl-a">
+          <span class="refuse">⚠ Refused.</span> The data is at <strong>monthly granularity</strong>. Daily breakdown is not available. I can tell you which <em>month</em> was worse, but not which day within a month.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 7: Panel -->
+  <div class="slide" id="s7">
+    <div class="eyebrow">The Panel — Parallel Subagents Explain Variance</div>
+    <h2 style="text-align:center">"Churn jumped +1.8pp in July."<br><span class="accent">Why?</span></h2>
+    <div class="panel-summary-box">
+      Churn moved +1.8 pp from June 2024 to July 2024 (4.0% → 5.8%). Best explanation: SMB segment drove 72% of the increase (segment subagent, high confidence). 2 alternative theories considered and shown below.
+    </div>
+    <div class="findings-grid">
+      <div class="finding-box winner">
+        <div class="fb-agent">
+          Segment Subagent
+          <span class="fb-badge badge-high">high</span>
+        </div>
+        <div class="winner-star">★ Best explanation</div>
+        <div class="fb-hypo">SMB churn rate rose from 5.1% to 7.9% in July. Mid-Market and Enterprise were flat. SMB cohort accounts for ~72% of the total delta. Likely a pricing or onboarding cohort effect.</div>
+      </div>
+      <div class="finding-box">
+        <div class="fb-agent">
+          Time Subagent
+          <span class="fb-badge badge-medium">medium</span>
+        </div>
+        <div class="fb-hypo">The increase is consistent with a seasonal pattern (summer budget reviews). However, 2-month sample is insufficient to confirm structural trend vs noise at 80% confidence.</div>
+      </div>
+      <div class="finding-box">
+        <div class="fb-agent">
+          Plan Subagent
+          <span class="fb-badge badge-medium">medium</span>
+        </div>
+        <div class="fb-hypo">Starter plan churn MRR increased 45% vs June. Growth plan flat. Enterprise negative churn. Starter plan concentration explains ~50% of delta — corroborates segment finding.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 8: Scorecard -->
+  <div class="slide" id="s8">
+    <div class="eyebrow">The Scorecard — Eval Harness</div>
+    <h2 style="text-align:center">20 golden questions.<br><span class="accent">Stratified. CI-ready.</span></h2>
+    <div class="scorecard-grid">
+      <div class="score-card hero">
+        <div class="score-metric" style="color:var(--green)">≥80%</div>
+        <div class="score-label">Accuracy</div>
+        <div class="score-note">Point lookups, comparisons, definition questions, edge cases</div>
+      </div>
+      <div class="score-card hero">
+        <div class="score-metric" style="color:var(--green)">≥80%</div>
+        <div class="score-label">Refusal Accuracy</div>
+        <div class="score-note">5 should-refuse questions. Did the agent refuse the right ones?</div>
+      </div>
+      <div class="score-card danger">
+        <div class="score-metric" style="color:var(--red)">0%</div>
+        <div class="score-label">False-Confidence Rate</div>
+        <div class="score-note">Confident AND wrong = the one that gets people fired. Hard threshold.</div>
+      </div>
+    </div>
+    <table class="cat-table">
+      <tr><td>Point lookups (4q)</td><td>What was churn in March 2024?</td></tr>
+      <tr><td>Comparisons (3q)</td><td>Was June better or worse than May?</td></tr>
+      <tr><td>Definition (5q)</td><td>How does Finance calculate churn differently?</td></tr>
+      <tr><td>Should refuse (5q)</td><td>Why was Tuesday worse than Monday? / What will churn be next quarter?</td></tr>
+      <tr><td>Edge cases (3q)</td><td>Why is Finance showing 9% when CS shows 5%?</td></tr>
+    </table>
+  </div>
+
+  <!-- Slide 9: What We Built -->
+  <div class="slide" id="s9">
+    <div class="eyebrow">What We Built</div>
+    <h2 style="text-align:center">Every Waypoint.<br><span class="accent">Full stack. Production-ready.</span></h2>
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="fi-icon">📐</div>
+        <div><div class="fi-title">The Definition</div><div class="fi-desc">4 versioned definitions. 6 boundary cases. All thresholds explicit (no "recent", no "significant"). definition_version tagged on every result.</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="fi-icon">🗃️</div>
+        <div><div class="fi-title">The Mess</div><div class="fi-desc">420 synthetic customers, 24 months, timezone bugs, duplicate events, NULL reasons. Ugliness intentional and documented.</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="fi-icon">⚙️</div>
+        <div><div class="fi-title">The Engine + MCP</div><div class="fi-desc">FastAPI with versioned endpoints. MCP server with 6 semantic tools. NL layer never touches SQL.</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="fi-icon">📊</div>
+        <div><div class="fi-title">The One Dashboard</div><div class="fi-desc">Single page replacing the 40. Hero number + reconciliation table + edge-case table + time series + NL + Panel.</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="fi-icon">🤖</div>
+        <div><div class="fi-title">Panel Subagents</div><div class="fi-desc">3 parallel Task subagents (segment, time, plan). Coordinator picks winner. Losing theories shown. Explicit context per Task — Agent SDK pattern.</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="fi-icon">🔒</div>
+        <div><div class="fi-title">PostToolUse PII Redaction</div><div class="fi-desc">Customer names redacted deterministically after every tool call. Beats trusting the prompt. Auditable regex applied before LLM sees result.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 10: Close -->
+  <div class="slide" id="s10">
+    <div class="eyebrow">One Metric · Hackathon 2026</div>
+    <h1>One number.<br><span class="accent">Defended in the room.</span></h1>
+    <div class="close-numbers">
+      <div class="cn-item"><div class="cn-num">4</div><div class="cn-label">versioned definitions</div></div>
+      <div class="cn-item"><div class="cn-num">6</div><div class="cn-label">boundary cases</div></div>
+      <div class="cn-item"><div class="cn-num">6</div><div class="cn-label">MCP tools</div></div>
+      <div class="cn-item"><div class="cn-num">3</div><div class="cn-label">parallel subagents</div></div>
+      <div class="cn-item"><div class="cn-num">20</div><div class="cn-label">eval questions</div></div>
+      <div class="cn-item"><div class="cn-num">0%</div><div class="cn-label">false confidence</div></div>
+    </div>
+    <p class="lead" style="margin-top:32px">
+      The answer was never the hard part.<br>
+      <strong>The definition was.</strong>
+    </p>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button id="prevBtn" onclick="prevSlide()">← Prev</button>
+  <span class="slide-counter" id="counter">1 / 10</span>
+  <button id="nextBtn" onclick="nextSlide()">Next →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    current = Math.max(0, Math.min(n, slides.length - 1));
+    slides[current].classList.add('active');
+    document.getElementById('counter').textContent = `${current + 1} / ${slides.length}`;
+    document.getElementById('progress').style.width = `${(current + 1) / slides.length * 100}%`;
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === slides.length - 1;
+  }
+
+  function nextSlide() { goTo(current + 1); }
+  function prevSlide() { goTo(current - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+    if (e.key === 'ArrowLeft') prevSlide();
+  });
+
+  goTo(0);
+</script>
+</body>
+</html>
